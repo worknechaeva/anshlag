@@ -1,5 +1,5 @@
 import './style.css'
-import { calculate, compareOffers, example, validate, type Inputs } from './calculation.ts'
+import { calculate, compareOffers, example, parseRubles, validate, type Inputs } from './calculation.ts'
 
 function element<T extends HTMLElement = HTMLElement>(id: string): T {
   const target = document.getElementById(id)
@@ -10,7 +10,8 @@ function element<T extends HTMLElement = HTMLElement>(id: string): T {
 const currency = new Intl.NumberFormat('ru-RU', {
   style: 'currency', currency: 'RUB', minimumFractionDigits: 0, maximumFractionDigits: 2,
 })
-const rubles = (cents: number) => currency.format(cents / 100)
+const currencyWithKopecks = new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB' })
+const rubles = (cents: number) => (cents % 100 ? currencyWithKopecks : currency).format(cents / 100)
 const signedRubles = (cents: number) => (cents > 0 ? '+' : '') + rubles(cents)
 
 const scene = element('scene')
@@ -18,7 +19,10 @@ for (const [rowIndex, row] of Array.from(scene.querySelectorAll('.seat-row')).en
   for (let index = 0; index < 6; index += 1) {
     const seat = document.createElement('span')
     seat.className = 'seat'
-    if (index === 5) seat.classList.add('beyond')
+    if (index === 5) {
+      seat.classList.add('beyond')
+      seat.textContent = String(11 + rowIndex)
+    }
     else if (index === (rowIndex === 0 ? 4 : 2)) seat.classList.add('spare')
     row.append(seat)
   }
@@ -40,8 +44,16 @@ for (const button of answers) {
       : 'В этом примере выгоднее принять восемь гостей без скидки.'
     scene.classList.add('full')
     scene.setAttribute('aria-label', 'Десять занятых мест и еще два контурных места за пределами стола')
-    element('scene-caption').textContent = '10 занято · нужны еще 2 места'
-    if (firstAnswer) element('reveal-title').focus()
+    element('scene-caption').textContent = 'В зале 10 мест. Чтобы сохранить сумму, нужны 12.'
+    if (firstAnswer) {
+      element('reveal-title').focus({ preventScroll: true })
+      const workshop = scene.closest('figure')
+      const bounds = workshop?.getBoundingClientRect()
+      const answerBottom = element('reveal-title').getBoundingClientRect().bottom
+      if (bounds && (bounds.top < 0 || bounds.bottom > window.innerHeight || answerBottom > window.innerHeight)) {
+        workshop?.scrollIntoView({ block: 'start', behavior: 'instant' })
+      }
+    }
   })
 }
 
@@ -52,7 +64,7 @@ element('share').addEventListener('click', async () => {
   element('share-status').textContent = ''
   if (typeof navigator.share === 'function') {
     try {
-      await navigator.share({ title: 'Аншлаг', text: 'Когда мастерская заработает больше?', url })
+      await navigator.share({ title: 'Аншлаг', text: 'Что выгоднее для мастерской: 8 гостей без скидки или 10 со скидкой?', url })
       return
     } catch (error) {
       if (error instanceof DOMException && error.name === 'AbortError') return
@@ -80,13 +92,14 @@ const fields: Array<{ key: keyof Inputs; label: string; unit: string; step: stri
 
 const form = element<HTMLFormElement>('inputs')
 const fieldGrid = element('field-grid')
+let soldEdited = false
 for (const { key, label, unit, step, slider } of fields) {
   const wrapper = document.createElement('div')
   wrapper.className = 'field'
   wrapper.innerHTML = `
     <label for="${key}">${label}</label>
     <div class="number-control">
-      <input id="${key}" type="number" min="0" step="${step}" value="${example[key]}"
+      <input id="${key}" ${step === '1' ? 'type="number" min="0" step="1"' : 'type="text"'} value="${example[key]}"
         inputmode="${step === '1' ? 'numeric' : 'decimal'}" aria-describedby="${key}-error">
       <span aria-hidden="true">${unit}</span>
     </div>
@@ -94,6 +107,9 @@ for (const { key, label, unit, step, slider } of fields) {
       value="${example[key]}" aria-label="${label}, ползунок">` : ''}
     <div class="field-error" id="${key}-error" hidden></div>`
   fieldGrid.append(wrapper)
+  wrapper.querySelector('.number-control span')?.addEventListener('click', () => {
+    element<HTMLInputElement>(key).focus()
+  })
   if (slider) {
     element<HTMLInputElement>(`${key}-range`).addEventListener('input', (event) => {
       element<HTMLInputElement>(key).value = (event.currentTarget as HTMLInputElement).value
@@ -102,7 +118,10 @@ for (const { key, label, unit, step, slider } of fields) {
 }
 
 function updateCalculation() {
-  const input = Object.fromEntries(fields.map(({ key }) => [key, element<HTMLInputElement>(key).valueAsNumber])) as Inputs
+  const input = Object.fromEntries(fields.map(({ key, step }) => {
+    const field = element<HTMLInputElement>(key)
+    return [key, step === '1' ? field.valueAsNumber : parseRubles(field.value)]
+  })) as Inputs
   const errors = validate(input)
   for (const { key, slider } of fields) {
     const message = errors[key]
@@ -130,38 +149,48 @@ function updateCalculation() {
   delta.textContent = signedRubles(result.difference)
   delta.dataset.tone = result.difference < 0 ? 'loss' : result.difference > 0 ? 'gain' : 'even'
   element('capacity-message').textContent = result.requiredGuests === null
-    ? 'При такой скидке билет не покрывает расходы с запасом. Прежний результат недостижим.'
+    ? result.discountedNetPerGuest === 0
+      ? 'Билет ровно покрывает расходы на гостя. После расходов ничего не останется.'
+      : 'Цена билета ниже расходов на гостя. С каждым гостем сумма после расходов уменьшается.'
     : result.requiredGuests > input.capacity
-      ? `Чтобы сохранить прежний результат, нужно мест: ${result.requiredGuests}. Всего их ${input.capacity}.`
+      ? `При этой скидке нужно мест: ${result.requiredGuests}. Доступно: ${input.capacity}.`
       : result.requiredGuests === 0
         ? 'Для сравнения с обычным днем указано 0 гостей.'
-        : `При этой скидке для прежнего результата нужно мест: ${result.requiredGuests}.`
+        : `Чтобы после расходов осталось как обычно, нужно мест: ${result.requiredGuests}.`
   element('discount-message').textContent = result.maxDiscount === null
-    ? 'При такой ожидаемой загрузке скидка не позволит сохранить прежний результат.'
-    : `Предельная скидка при ожидаемой загрузке – ${result.maxDiscount}%.`
+    ? input.expectedGuests === 0 ? 'На акции ожидается 0 гостей.'
+      : 'При такой загрузке даже полная цена не даст обычного остатка.'
+    : result.maxDiscount === 0 ? 'При такой загрузке нужна полная цена.'
+      : `До ${result.maxDiscount}% скидки при ${input.expectedGuests} ${input.expectedGuests === 1 ? 'госте' : 'гостях'}`
 
   const giftInput = element<HTMLInputElement>('gift-cost')
   const fullPriceInput = element<HTMLInputElement>('sold-full-price')
   fullPriceInput.max = String(input.expectedGuests)
-  const offers = compareOffers(input, giftInput.valueAsNumber, fullPriceInput.valueAsNumber)
+  if (!soldEdited) fullPriceInput.value = String(Math.min(input.usualGuests, input.expectedGuests))
+  const offers = compareOffers(input, parseRubles(giftInput.value), fullPriceInput.valueAsNumber)
   giftInput.setAttribute('aria-invalid', String(offers.gift === null))
   fullPriceInput.setAttribute('aria-invalid', String(offers.remainingSeats === null))
   element('gift-result').textContent = offers.gift === null
-    ? 'Укажи себестоимость от 0 до 10 млн ₽.'
-    : `Останется ${rubles(offers.gift)}. Разница ${signedRubles(offers.gift - result.baseline)}.`
+    ? 'Укажи себестоимость от 0 до 10 млн ₽.' : ''
   element('remaining-result').textContent = offers.remainingSeats === null
-    ? `Укажи целое число от 0 до ${input.expectedGuests}.`
-    : `Останется ${rubles(offers.remainingSeats)}. Разница ${signedRubles(offers.remainingSeats - result.baseline)}.`
+    ? `Укажи целое число от 0 до ${input.expectedGuests}.` : ''
+  for (const [offer, total] of [
+    ['all', result.projected], ['gift', offers.gift], ['remaining', offers.remainingSeats],
+  ] as const) {
+    element(offer + '-total').textContent = total === null ? 'Нет расчета' : rubles(total)
+    element(offer + '-delta').textContent = total === null ? 'Нет расчета' : signedRubles(total - result.baseline)
+  }
 }
 
 form.addEventListener('input', updateCalculation)
 form.addEventListener('submit', (event) => event.preventDefault())
 element('offers').addEventListener('input', updateCalculation)
+element('sold-full-price').addEventListener('input', () => { soldEdited = true })
 form.addEventListener('reset', (event) => {
   event.preventDefault()
   for (const { key } of fields) element<HTMLInputElement>(key).value = String(example[key])
   element<HTMLInputElement>('gift-cost').value = '200'
-  element<HTMLInputElement>('sold-full-price').value = String(example.usualGuests)
+  soldEdited = false
   updateCalculation()
 })
 updateCalculation()

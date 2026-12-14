@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { calculate, compareOffers, example, validate } from '../src/calculation.ts'
+import { calculate, compareOffers, example, parseRubles, validate } from '../src/calculation.ts'
 
 test('full house with 20% discount leaves 2,000 rubles less and needs 12 guests', () => {
   const result = calculate(example)
@@ -56,4 +56,11 @@ test('gift and remaining seat offers use the requested attendance and validate i
   const smallerGroup = { ...example, expectedGuests: 9 }
   assert.equal(compareOffers(smallerGroup, 200, 8).gift, 1170000)
   assert.deepEqual(compareOffers(smallerGroup, -100, 10), { gift: null, remainingSeats: null })
+})
+
+test('money fields accept either decimal separator without changing the order of magnitude', () => {
+  assert.equal(parseRubles('2500,5'), 2500.5)
+  assert.equal(parseRubles('2500.50'), 2500.5)
+  assert.ok(Number.isNaN(parseRubles('2500,500')))
+  assert.ok(Number.isNaN(parseRubles('')))
 })

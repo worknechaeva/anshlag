@@ -14,23 +14,19 @@
 <body>
   <header class="top">
     <a class="wordmark" href="./" aria-label="Аншлаг, к началу игры">Аншлаг<span>.</span></a>
-    <nav aria-label="Разделы"><a href="#calculator">Посчитать для себя</a></nav>
+    <nav aria-label="Разделы"><a href="#calculator">Посчитать мою акцию</a></nav>
   </header>
 
   <main>
     <section class="game" aria-labelledby="question">
       <div class="challenge">
-        <h1 id="question">Когда останется больше денег?</h1>
-        <p class="scenario">В гончарной мастерской 10 мест. Обычно их занимают восемь человек. Со скидкой 20% придут все десять.</p>
+        <h1 id="question">Какую скидку можно дать?</h1>
+        <p class="scenario">Проверь, сколько останется после расходов с твоей ценой и числом мест.</p>
+        <p class="quiz-question">Что выгоднее для мастерской: 8 гостей без скидки или 10 со скидкой 20%?</p>
         <dl class="facts">
           <div><dt>Билет</dt><dd>2 500 ₽</dd></div>
-          <div><dt>Расходы на гостя</dt><dd>1 000 ₽</dd></div>
+          <div><dt>Материалы на гостя</dt><dd>1 000 ₽</dd></div>
         </dl>
-        <div id="answers" class="answers" role="group" aria-label="Выбери ответ">
-          <button type="button" data-answer="usual" aria-pressed="false">Восемь без скидки</button>
-          <button type="button" data-answer="sale" aria-pressed="false">Десять со скидкой</button>
-          <button type="button" data-answer="same" aria-pressed="false">Одинаково</button>
-        </div>
       </div>
 
       <figure class="workshop">
@@ -41,48 +37,58 @@
         </div>
         <figcaption id="scene-caption">8 занято · 2 свободно</figcaption>
       </figure>
+      <div id="answers" class="answers" role="group" aria-label="Что выгоднее для мастерской?">
+        <button type="button" data-answer="usual" aria-pressed="false">8 без скидки</button>
+        <button type="button" data-answer="sale" aria-pressed="false">10 со скидкой</button>
+        <button type="button" data-answer="same" aria-pressed="false">Одинаково</button>
+      </div>
 
       <div class="reveal" id="reveal" hidden>
         <div>
           <p id="answer-feedback" class="answer-feedback"></p>
-          <h2 id="reveal-title" tabindex="-1">Аншлаг оставил на 2 000 ₽ меньше</h2>
-          <p>В кассе в обоих случаях 20 000 ₽. При полной группе расходы на материалы выше на 2 000 ₽. Чтобы сохранить прежний остаток при скидке 20%, нужны 12 мест. В мастерской их всего 10.</p>
+          <h2 id="reveal-title" tabindex="-1">Со скидкой остается на 2 000 ₽ меньше</h2>
+          <p>Выручка одна и та же, 20 000 ₽. Материалы нужны еще на двоих. Чтобы после расходов осталось столько же, при этой скидке нужны 12 мест. В мастерской их 10.</p>
           <div class="actions">
-            <a class="primary" href="#calculator">Проверить свою скидку</a>
+            <a class="primary" href="#calculator">Посчитать мою акцию</a>
             <button class="link-button" id="share" type="button">Загадать коллеге</button>
           </div>
+          <p class="share-note">В ссылке только загадка с примером.</p>
           <p id="share-status" class="share-status" role="status"></p>
           <input class="share-fallback" id="share-fallback" aria-label="Ссылка на загадку для копирования" readonly hidden>
         </div>
-        <dl class="reveal-values">
-          <div><dt>8 гостей без скидки</dt><dd id="quiz-baseline">12 000 ₽</dd></div>
-          <div><dt>10 гостей со скидкой</dt><dd id="quiz-sale">10 000 ₽</dd></div>
-        </dl>
+        <div class="reveal-values">
+          <p>Остается после расходов</p>
+          <dl>
+            <div><dt>8 гостей без скидки</dt><dd id="quiz-baseline">12 000 ₽</dd></div>
+            <div><dt>10 гостей со скидкой</dt><dd id="quiz-sale">10 000 ₽</dd></div>
+          </dl>
+        </div>
       </div>
     </section>
 
     <section class="calculator" id="calculator" aria-labelledby="calculator-title">
       <div class="calc-inner">
         <h2 id="calculator-title">Посчитай свою акцию</h2>
-        <p class="calculator-intro">В полях стоят цифры мастерской. Замени их своими и посмотри, при какой скидке сохранишь прежний результат.</p>
+        <p class="calculator-intro">Замени пример своими цифрами. Сравниваем, сколько остается после расходов на гостей. Аренда и другие постоянные расходы сюда не входят.</p>
         <div class="calc-layout">
           <form id="inputs" novalidate>
             <div class="field-grid" id="field-grid"></div>
             <button type="reset" class="link-button">Вернуть пример мастерской</button>
           </form>
-          <div class="report" role="status" aria-live="polite" aria-atomic="true">
-            <p id="invalid-summary" hidden>Проверь отмеченные поля, чтобы получить расчет.</p>
+          <div class="report">
+            <p id="invalid-summary" role="status" hidden>Проверь отмеченные поля, чтобы получить расчет.</p>
             <div id="report-content">
-              <p class="report-label">Разница с обычным днем</p>
-              <p class="delta" id="delta"></p>
+              <div role="status">
+                <p class="discount-answer" id="discount-message"></p>
+                <p class="report-label"><strong class="delta" id="delta"></strong> к обычному дню при выбранной скидке</p>
+              </div>
               <dl class="money-list">
-                <div><dt>Обычно остается</dt><dd id="baseline"></dd></div>
-                <div><dt>С акцией останется</dt><dd id="projected"></dd></div>
+                <div><dt>Обычно после расходов</dt><dd id="baseline"></dd></div>
+                <div><dt>С акцией после расходов</dt><dd id="projected"></dd></div>
                 <div><dt>Выручка с акции</dt><dd id="revenue"></dd></div>
                 <div><dt>Расходы на гостей</dt><dd id="costs"></dd></div>
               </dl>
               <p class="recommendation" id="capacity-message"></p>
-              <p class="recommendation" id="discount-message"></p>
             </div>
           </div>
         </div>
@@ -92,7 +98,7 @@
           <div class="offer-grid">
             <div>
               <label for="gift-cost">Себестоимость подарка каждому, ₽</label>
-              <input type="number" id="gift-cost" min="0" step="0.01" inputmode="decimal" value="200" aria-describedby="gift-result">
+              <input type="text" id="gift-cost" inputmode="decimal" value="200" aria-describedby="gift-result">
               <output id="gift-result" for="gift-cost"></output>
             </div>
             <div>
@@ -101,9 +107,17 @@
               <output id="remaining-result" for="sold-full-price"></output>
             </div>
           </div>
-          <p>Во втором варианте текущая скидка применяется только к остальным билетам.</p>
+          <table class="offer-table">
+            <caption>Остается после расходов</caption>
+            <thead><tr><th scope="col">Условия</th><th scope="col">Остаток</th><th scope="col">К обычному дню</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Скидка всем</th><td id="all-total"></td><td id="all-delta"></td></tr>
+              <tr><th scope="row">Подарок каждому</th><td id="gift-total"></td><td id="gift-delta"></td></tr>
+              <tr><th scope="row">Скидка на остаток</th><td id="remaining-total"></td><td id="remaining-delta"></td></tr>
+            </tbody>
+          </table>
+          <p>При скидке на остаток часть билетов уже куплена по полной цене.</p>
         </details>
-        <p class="model-note">Сравнение учитывает только переменные расходы. Аренда и другие постоянные расходы не входят в расчет. Число гостей на акции задаешь ты.</p>
       </div>
     </section>
   </main>

@@ -11,6 +11,12 @@ export const example: Inputs = {
   price: 2500, cost: 1000, capacity: 10, usualGuests: 8, expectedGuests: 10, discount: 20,
 }
 
+export function parseRubles(value: string): number {
+  const compact = value.trim()
+  if (!/^\d+(?:[.,]\d{0,2})?$/.test(compact)) return NaN
+  return Number(compact.replace(',', '.'))
+}
+
 export function validate(input: Inputs): Partial<Record<keyof Inputs, string>> {
   const errors: Partial<Record<keyof Inputs, string>> = {}
   if (!Number.isFinite(input.price) || input.price < 0.01 || input.price > 1e7) {
