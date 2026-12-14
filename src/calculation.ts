@@ -49,7 +49,7 @@ export function calculate(input: Inputs) {
   const costs = input.expectedGuests * cost
   const projected = revenue - costs
   const fullPriceMargin = input.expectedGuests * netPerGuest
-  const requiredGuests = baseline === 0 && discountedNetPerGuest >= 0 ? 0
+  const requiredGuests = baseline === 0 ? 0
     : discountedNetPerGuest > 0 ? Math.ceil(baseline / discountedNetPerGuest) : null
 
   // Find the highest supported whole discount using the same kopeck rounding as the quote.
@@ -65,4 +65,16 @@ export function calculate(input: Inputs) {
     baseline, revenue, costs, projected, difference: projected - baseline,
     requiredGuests, maxDiscount, discountedNetPerGuest,
   }
+}
+
+export function compareOffers(input: Inputs, giftCost: number, soldAtFullPrice: number) {
+  const price = cents(input.price)
+  const cost = cents(input.cost)
+  const discountedPrice = Math.round(price * (100 - input.discount) / 100)
+  const gift = Number.isFinite(giftCost) && giftCost >= 0 && giftCost <= 1e7
+    ? input.expectedGuests * (price - cost - cents(giftCost)) : null
+  const remainingSeats = Number.isInteger(soldAtFullPrice) && soldAtFullPrice >= 0 && soldAtFullPrice <= input.expectedGuests
+    ? soldAtFullPrice * (price - cost) + (input.expectedGuests - soldAtFullPrice) * (discountedPrice - cost)
+    : null
+  return { gift, remainingSeats }
 }

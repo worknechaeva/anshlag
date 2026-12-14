@@ -1,5 +1,5 @@
 import './style.css'
-import { calculate, example, validate, type Inputs } from './calculation.ts'
+import { calculate, compareOffers, example, validate, type Inputs } from './calculation.ts'
 
 function element<T extends HTMLElement = HTMLElement>(id: string): T {
   const target = document.getElementById(id)
@@ -11,6 +11,7 @@ const currency = new Intl.NumberFormat('ru-RU', {
   style: 'currency', currency: 'RUB', minimumFractionDigits: 0, maximumFractionDigits: 2,
 })
 const rubles = (cents: number) => currency.format(cents / 100)
+const signedRubles = (cents: number) => (cents > 0 ? '+' : '') + rubles(cents)
 
 const scene = element('scene')
 for (const [rowIndex, row] of Array.from(scene.querySelectorAll('.seat-row')).entries()) {
@@ -118,6 +119,7 @@ function updateCalculation() {
   const invalid = Object.keys(errors).length > 0
   element('invalid-summary').hidden = !invalid
   element('report-content').hidden = invalid
+  element('offers').hidden = invalid
   if (invalid) return
 
   const result = calculate(input)
@@ -125,23 +127,41 @@ function updateCalculation() {
     element(id).textContent = rubles(result[id])
   }
   const delta = element('delta')
-  delta.textContent = (result.difference > 0 ? '+' : '') + rubles(result.difference)
+  delta.textContent = signedRubles(result.difference)
   delta.dataset.tone = result.difference < 0 ? 'loss' : result.difference > 0 ? 'gain' : 'even'
   element('capacity-message').textContent = result.requiredGuests === null
     ? 'При такой скидке билет не покрывает расходы с запасом. Прежний результат недостижим.'
     : result.requiredGuests > input.capacity
       ? `Чтобы сохранить прежний результат, нужно мест: ${result.requiredGuests}. Всего их ${input.capacity}.`
-      : `При этой скидке для прежнего результата нужно мест: ${result.requiredGuests}.`
+      : result.requiredGuests === 0
+        ? 'Для сравнения с обычным днем указано 0 гостей.'
+        : `При этой скидке для прежнего результата нужно мест: ${result.requiredGuests}.`
   element('discount-message').textContent = result.maxDiscount === null
     ? 'При такой ожидаемой загрузке скидка не позволит сохранить прежний результат.'
     : `Предельная скидка при ожидаемой загрузке – ${result.maxDiscount}%.`
+
+  const giftInput = element<HTMLInputElement>('gift-cost')
+  const fullPriceInput = element<HTMLInputElement>('sold-full-price')
+  fullPriceInput.max = String(input.expectedGuests)
+  const offers = compareOffers(input, giftInput.valueAsNumber, fullPriceInput.valueAsNumber)
+  giftInput.setAttribute('aria-invalid', String(offers.gift === null))
+  fullPriceInput.setAttribute('aria-invalid', String(offers.remainingSeats === null))
+  element('gift-result').textContent = offers.gift === null
+    ? 'Укажи себестоимость от 0 до 10 млн ₽.'
+    : `Останется ${rubles(offers.gift)}. Разница ${signedRubles(offers.gift - result.baseline)}.`
+  element('remaining-result').textContent = offers.remainingSeats === null
+    ? `Укажи целое число от 0 до ${input.expectedGuests}.`
+    : `Останется ${rubles(offers.remainingSeats)}. Разница ${signedRubles(offers.remainingSeats - result.baseline)}.`
 }
 
 form.addEventListener('input', updateCalculation)
 form.addEventListener('submit', (event) => event.preventDefault())
+element('offers').addEventListener('input', updateCalculation)
 form.addEventListener('reset', (event) => {
   event.preventDefault()
   for (const { key } of fields) element<HTMLInputElement>(key).value = String(example[key])
+  element<HTMLInputElement>('gift-cost').value = '200'
+  element<HTMLInputElement>('sold-full-price').value = String(example.usualGuests)
   updateCalculation()
 })
 updateCalculation()

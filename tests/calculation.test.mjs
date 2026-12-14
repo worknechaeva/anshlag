@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { calculate, example, validate } from '../src/calculation.ts'
+import { calculate, compareOffers, example, validate } from '../src/calculation.ts'
 
 test('full house with 20% discount leaves 2,000 rubles less and needs 12 guests', () => {
   const result = calculate(example)
@@ -45,4 +45,15 @@ test('invalid input is identified by field', () => {
     ['price', 0], ['cost', -1], ['cost', 2500], ['capacity', 0],
     ['usualGuests', 1.5], ['expectedGuests', 11], ['discount', 110], ['price', NaN],
   ]) assert.ok(validate({ ...example, [key]: value })[key])
+})
+
+test('no normal visitors means zero seats are needed to match the baseline', () => {
+  assert.equal(calculate({ ...example, usualGuests: 0, discount: 100 }).requiredGuests, 0)
+})
+
+test('gift and remaining seat offers use the requested attendance and validate inputs', () => {
+  assert.deepEqual(compareOffers(example, 200, 8), { gift: 1300000, remainingSeats: 1400000 })
+  const smallerGroup = { ...example, expectedGuests: 9 }
+  assert.equal(compareOffers(smallerGroup, 200, 8).gift, 1170000)
+  assert.deepEqual(compareOffers(smallerGroup, -100, 10), { gift: null, remainingSeats: null })
 })

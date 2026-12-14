@@ -86,6 +86,23 @@
             </div>
           </div>
         </div>
+        <details class="offers" id="offers">
+          <summary>Сравнить с подарком и скидкой на остаток</summary>
+          <p>В обоих случаях используется число гостей, указанное для акции.</p>
+          <div class="offer-grid">
+            <div>
+              <label for="gift-cost">Себестоимость подарка каждому, ₽</label>
+              <input type="number" id="gift-cost" min="0" step="0.01" inputmode="decimal" value="200" aria-describedby="gift-result">
+              <output id="gift-result" for="gift-cost"></output>
+            </div>
+            <div>
+              <label for="sold-full-price">Уже продано по полной цене, билетов</label>
+              <input type="number" id="sold-full-price" min="0" step="1" inputmode="numeric" value="8" aria-describedby="remaining-result">
+              <output id="remaining-result" for="sold-full-price"></output>
+            </div>
+          </div>
+          <p>Во втором варианте текущая скидка применяется только к остальным билетам.</p>
+        </details>
         <p class="model-note">Сравнение учитывает только переменные расходы. Аренда и другие постоянные расходы не входят в расчет. Число гостей на акции задаешь ты.</p>
       </div>
     </section>
