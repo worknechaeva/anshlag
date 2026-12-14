@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#172b24">
+  <meta name="description" content="Что выгоднее: полная группа со скидкой или два свободных места? Проверь интуицию и посчитай свою акцию.">
+  <meta property="og:title" content="Аншлаг. Что выгоднее: восемь гостей или десять?">
+  <meta property="og:description" content="Задача на полминуты и расчет скидки для своего бизнеса.">
+  <title>Аншлаг · Симулятор скидки</title>
+  <script type="module" src="/src/main.ts"></script>
+</head>
+<body>
+  <header class="top">
+    <a class="wordmark" href="./" aria-label="Аншлаг, к началу игры">Аншлаг<span>.</span></a>
+    <nav aria-label="Разделы"><a href="#calculator">Посчитать для себя</a></nav>
+  </header>
+
+  <main>
+    <section class="game" aria-labelledby="question">
+      <div class="challenge">
+        <h1 id="question">Когда останется больше денег?</h1>
+        <p class="scenario">В гончарной мастерской 10 мест. Обычно их занимают восемь человек. Со скидкой 20% придут все десять.</p>
+        <dl class="facts">
+          <div><dt>Билет</dt><dd>2 500 ₽</dd></div>
+          <div><dt>Расходы на гостя</dt><dd>1 000 ₽</dd></div>
+        </dl>
+        <div id="answers" class="answers" role="group" aria-label="Выбери ответ">
+          <button type="button" data-answer="usual" aria-pressed="false">Восемь без скидки</button>
+          <button type="button" data-answer="sale" aria-pressed="false">Десять со скидкой</button>
+          <button type="button" data-answer="same" aria-pressed="false">Одинаково</button>
+        </div>
+      </div>
+
+      <figure class="workshop">
+        <div class="scene" id="scene" role="img" aria-label="Стол на десять мест. Восемь заняты, два свободны">
+          <div class="scene-art"></div>
+          <div class="seat-row seat-row-top" aria-hidden="true"></div>
+          <div class="seat-row seat-row-bottom" aria-hidden="true"></div>
+        </div>
+        <figcaption id="scene-caption">8 занято · 2 свободно</figcaption>
+      </figure>
+
+      <div class="reveal" id="reveal" hidden>
+        <div>
+          <p id="answer-feedback" class="answer-feedback"></p>
+          <h2 id="reveal-title" tabindex="-1">Аншлаг оставил на 2 000 ₽ меньше</h2>
+          <p>В кассе в обоих случаях 20 000 ₽. При полной группе расходы на материалы выше на 2 000 ₽. Чтобы сохранить прежний остаток при скидке 20%, нужны 12 мест. В мастерской их всего 10.</p>
+          <div class="actions">
+            <a class="primary" href="#calculator">Проверить свою скидку</a>
+            <button class="link-button" id="share" type="button">Загадать коллеге</button>
+          </div>
+          <p id="share-status" class="share-status" role="status"></p>
+          <input class="share-fallback" id="share-fallback" aria-label="Ссылка на загадку для копирования" readonly hidden>
+        </div>
+        <dl class="reveal-values">
+          <div><dt>8 гостей без скидки</dt><dd id="quiz-baseline">12 000 ₽</dd></div>
+          <div><dt>10 гостей со скидкой</dt><dd id="quiz-sale">10 000 ₽</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="calculator" id="calculator" aria-labelledby="calculator-title">
+      <div class="calc-inner">
+        <h2 id="calculator-title">Посчитай свою акцию</h2>
+        <p class="calculator-intro">В полях стоят цифры мастерской. Замени их своими и посмотри, при какой скидке сохранишь прежний результат.</p>
+        <div class="calc-layout">
+          <form id="inputs" novalidate>
+            <div class="field-grid" id="field-grid"></div>
+            <button type="reset" class="link-button">Вернуть пример мастерской</button>
+          </form>
+          <div class="report" role="status" aria-live="polite" aria-atomic="true">
+            <p id="invalid-summary" hidden>Проверь отмеченные поля, чтобы получить расчет.</p>
+            <div id="report-content">
+              <p class="report-label">Разница с обычным днем</p>
+              <p class="delta" id="delta"></p>
+              <dl class="money-list">
+                <div><dt>Обычно остается</dt><dd id="baseline"></dd></div>
+                <div><dt>С акцией останется</dt><dd id="projected"></dd></div>
+                <div><dt>Выручка с акции</dt><dd id="revenue"></dd></div>
+                <div><dt>Расходы на гостей</dt><dd id="costs"></dd></div>
+              </dl>
+              <p class="recommendation" id="capacity-message"></p>
+              <p class="recommendation" id="discount-message"></p>
+            </div>
+          </div>
+        </div>
+        <p class="model-note">Сравнение учитывает только переменные расходы. Аренда и другие постоянные расходы не входят в расчет. Число гостей на акции задаешь ты.</p>
+      </div>
+    </section>
+  </main>
+  <footer class="foot"><span>Аншлаг · тестовое задание</span><a href="./anshlag-source.zip">Скачать исходный код</a></footer>
+</body>
+</html>
