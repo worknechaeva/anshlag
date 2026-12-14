@@ -46,7 +46,7 @@
       <div class="reveal" id="reveal" hidden>
         <div>
           <p id="answer-feedback" class="answer-feedback"></p>
-          <h2 id="reveal-title" tabindex="-1">Со скидкой остается на 2 000 ₽ меньше</h2>
+          <h2 id="reveal-title" tabindex="-1">Со скидкой остается на <span class="no-wrap">2&nbsp;000&nbsp;₽</span> меньше</h2>
           <p>Выручка одна и та же, 20 000 ₽. Материалы нужны еще на двоих. Чтобы после расходов осталось столько же, при этой скидке нужны 12 мест. В мастерской их 10.</p>
           <div class="actions">
             <a class="primary" href="#calculator">Посчитать мою акцию</a>
@@ -79,8 +79,9 @@
             <p id="invalid-summary" role="status" hidden>Проверь отмеченные поля, чтобы получить расчет.</p>
             <div id="report-content">
               <div role="status">
+                <p class="report-label">Чтобы после расходов осталось как обычно</p>
                 <p class="discount-answer" id="discount-message"></p>
-                <p class="report-label"><strong class="delta" id="delta"></strong> к обычному дню при выбранной скидке</p>
+                <p class="report-label chosen-discount"><span id="chosen-discount"></span> <strong class="delta" id="delta"></strong> к обычному дню</p>
               </div>
               <dl class="money-list">
                 <div><dt>Обычно после расходов</dt><dd id="baseline"></dd></div>
@@ -109,11 +110,11 @@
           </div>
           <table class="offer-table">
             <caption>Остается после расходов</caption>
-            <thead><tr><th scope="col">Условия</th><th scope="col">Остаток</th><th scope="col">К обычному дню</th></tr></thead>
+            <thead><tr><th scope="col">Условия</th><th scope="col">После расходов</th><th scope="col">К обычному дню</th></tr></thead>
             <tbody>
-              <tr><th scope="row">Скидка всем</th><td id="all-total"></td><td id="all-delta"></td></tr>
+              <tr><th scope="row" id="all-label">Скидка всем</th><td id="all-total"></td><td id="all-delta"></td></tr>
               <tr><th scope="row">Подарок каждому</th><td id="gift-total"></td><td id="gift-delta"></td></tr>
-              <tr><th scope="row">Скидка на остаток</th><td id="remaining-total"></td><td id="remaining-delta"></td></tr>
+              <tr><th scope="row" id="remaining-label">Скидка на остаток</th><td id="remaining-total"></td><td id="remaining-delta"></td></tr>
             </tbody>
           </table>
           <p>При скидке на остаток часть билетов уже куплена по полной цене.</p>

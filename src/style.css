@@ -15,6 +15,7 @@
 html { scroll-behavior: smooth; }
 body { margin: 0; }
 [hidden] { display: none !important; }
+.no-wrap { white-space: nowrap; }
 ::selection { color: var(--ink); background: #efb294; }
 :focus-visible { outline: 3px solid var(--clay); outline-offset: 4px; }
 a { color: inherit; text-underline-offset: .24em; }
@@ -90,6 +91,8 @@ input[type="range"] { width: 100%; height: 2rem; accent-color: var(--clay); marg
 form .link-button { margin-top: .6rem; }
 .report { min-width: 0; background: var(--ink); color: var(--paper); border-radius: .65rem; padding: clamp(1rem, 3.5vw, 2rem); }
 .report-label { margin-top: .6rem; color: #d8e3d6; }
+.report-label:first-child { margin: 0 0 .3rem; }
+.chosen-discount { padding-top: .6rem; border-top: 1px solid #566e60; }
 .discount-answer { font-weight: 740; font-size: clamp(1.4rem, 2.7vw, 2.35rem); line-height: 1.15; }
 .delta { font-weight: 740; font-size: 1.15rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .delta[data-tone="loss"] { color: var(--light-clay); }
@@ -132,5 +135,5 @@ form .link-button { margin-top: .6rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .full .seat { animation: none; }
+  .full .seat.spare, .full .seat.beyond { animation: none; }
 }

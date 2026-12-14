@@ -64,3 +64,10 @@ test('money fields accept either decimal separator without changing the order of
   assert.ok(Number.isNaN(parseRubles('2500,500')))
   assert.ok(Number.isNaN(parseRubles('')))
 })
+
+test('grouped money input accepts standard and nonbreaking spaces', () => {
+  assert.equal(parseRubles('2 500'), 2500)
+  assert.equal(parseRubles('2\u00a0500,50'), 2500.5)
+  assert.equal(parseRubles('1\u202f000\u202f000.10'), 1000000.1)
+  assert.ok(Number.isNaN(parseRubles('25 00')))
+})

@@ -12,17 +12,21 @@ export const example: Inputs = {
 }
 
 export function parseRubles(value: string): number {
-  const compact = value.trim()
-  if (!/^\d+(?:[.,]\d{0,2})?$/.test(compact)) return NaN
-  return Number(compact.replace(',', '.'))
+  const trimmed = value.trim()
+  if (!/^(?:\d+|\d{1,3}(?:[ \u00a0\u202f]\d{3})+)(?:[.,]\d{0,2})?$/.test(trimmed)) return NaN
+  return Number(trimmed.replace(/[ \u00a0\u202f]/g, '').replace(',', '.'))
 }
 
 export function validate(input: Inputs): Partial<Record<keyof Inputs, string>> {
   const errors: Partial<Record<keyof Inputs, string>> = {}
-  if (!Number.isFinite(input.price) || input.price < 0.01 || input.price > 1e7) {
+  if (!Number.isFinite(input.price)) {
+    errors.price = 'Введи цену в рублях, например 2 500 или 2 500,50.'
+  } else if (input.price < 0.01 || input.price > 1e7) {
     errors.price = 'Укажи цену от 0,01 до 10 млн ₽.'
   }
-  if (!Number.isFinite(input.cost) || input.cost < 0) {
+  if (!Number.isFinite(input.cost)) {
+    errors.cost = 'Введи расход в рублях, например 700 или 700,50.'
+  } else if (input.cost < 0) {
     errors.cost = 'Укажи расход от 0 ₽.'
   } else if (!errors.price && cents(input.cost) >= cents(input.price)) {
     errors.cost = 'Расход на гостя должен быть меньше цены билета.'

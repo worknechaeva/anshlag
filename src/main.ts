@@ -148,30 +148,38 @@ function updateCalculation() {
   const delta = element('delta')
   delta.textContent = signedRubles(result.difference)
   delta.dataset.tone = result.difference < 0 ? 'loss' : result.difference > 0 ? 'gain' : 'even'
+  element('chosen-discount').textContent = input.discount === 0
+    ? 'Без скидки:' : `При скидке ${input.discount}%:`
   element('capacity-message').textContent = result.requiredGuests === null
     ? result.discountedNetPerGuest === 0
       ? 'Билет ровно покрывает расходы на гостя. После расходов ничего не останется.'
       : 'Цена билета ниже расходов на гостя. С каждым гостем сумма после расходов уменьшается.'
     : result.requiredGuests > input.capacity
-      ? `При этой скидке нужно мест: ${result.requiredGuests}. Доступно: ${input.capacity}.`
+      ? `При скидке ${input.discount}% нужно мест: ${result.requiredGuests}. Доступно: ${input.capacity}.`
       : result.requiredGuests === 0
         ? 'Для сравнения с обычным днем указано 0 гостей.'
-        : `Чтобы после расходов осталось как обычно, нужно мест: ${result.requiredGuests}.`
+        : `При скидке ${input.discount}% для обычной суммы нужно мест: ${result.requiredGuests}.`
+  const guestEnding = input.expectedGuests % 10 === 1 && input.expectedGuests % 100 !== 11 ? 'госте' : 'гостях'
   element('discount-message').textContent = result.maxDiscount === null
     ? input.expectedGuests === 0 ? 'На акции ожидается 0 гостей.'
       : 'При такой загрузке даже полная цена не даст обычного остатка.'
     : result.maxDiscount === 0 ? 'При такой загрузке нужна полная цена.'
-      : `До ${result.maxDiscount}% скидки при ${input.expectedGuests} ${input.expectedGuests === 1 ? 'госте' : 'гостях'}`
+      : `До ${result.maxDiscount}% скидки при ${input.expectedGuests}\u00a0${guestEnding}`
 
   const giftInput = element<HTMLInputElement>('gift-cost')
   const fullPriceInput = element<HTMLInputElement>('sold-full-price')
   fullPriceInput.max = String(input.expectedGuests)
   if (!soldEdited) fullPriceInput.value = String(Math.min(input.usualGuests, input.expectedGuests))
   const offers = compareOffers(input, parseRubles(giftInput.value), fullPriceInput.valueAsNumber)
+  const discountedSeats = input.expectedGuests - fullPriceInput.valueAsNumber
+  element('all-label').textContent = input.discount === 0 ? 'Все по полной цене' : `Всем скидка ${input.discount}%`
+  element('remaining-label').textContent = offers.remainingSeats === null ? 'Скидка на свободные места'
+    : discountedSeats === 0 ? 'Свободных билетов нет'
+      : `Скидка ${input.discount}% на билеты: ${discountedSeats}`
   giftInput.setAttribute('aria-invalid', String(offers.gift === null))
   fullPriceInput.setAttribute('aria-invalid', String(offers.remainingSeats === null))
   element('gift-result').textContent = offers.gift === null
-    ? 'Укажи себестоимость от 0 до 10 млн ₽.' : ''
+    ? 'Укажи сумму от 0 до 10 млн ₽, например 200 или 200,50.' : ''
   element('remaining-result').textContent = offers.remainingSeats === null
     ? `Укажи целое число от 0 до ${input.expectedGuests}.` : ''
   for (const [offer, total] of [
